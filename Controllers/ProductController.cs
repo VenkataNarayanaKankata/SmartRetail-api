@@ -23,9 +23,11 @@ namespace StoreApi.Controllers
         public IActionResult GetProducts()
         {
             var products = _context.Products
-                .Include(p => p.Media)
-                .Include(p => p.Reviews)
-                .ToList();
+      .Include(p => p.Category)
+      .Include(p => p.SubCategory)
+      .Include(p => p.Media)
+      .Include(p => p.Reviews)
+      .ToList();
 
             return Ok(products);
         }
@@ -35,9 +37,11 @@ namespace StoreApi.Controllers
         public IActionResult GetProductById(int id)
         {
             var product = _context.Products
-                .Include(p => p.Media)
-                .Include(p => p.Reviews)
-                .FirstOrDefault(p => p.Id == id);
+    .Include(p => p.Category)
+    .Include(p => p.SubCategory)
+    .Include(p => p.Media)
+    .Include(p => p.Reviews)
+    .FirstOrDefault(p => p.Id == id);
 
             if (product == null)
             {
@@ -49,11 +53,15 @@ namespace StoreApi.Controllers
         [HttpPost]
         public IActionResult AddProduct(ProductDto dto)
         {
+            // Save Product
             var product = new Product
             {
                 Title = dto.Title,
                 Description = dto.Description,
-                Category = dto.Category,
+
+                CategoryId = dto.CategoryId,
+                SubCategoryId = dto.SubCategoryId,
+
                 Price = dto.Price,
                 DiscountPercentage = dto.DiscountPercentage,
                 Rating = dto.Rating,
@@ -67,7 +75,21 @@ namespace StoreApi.Controllers
             };
 
             _context.Products.Add(product);
+            _context.SaveChanges();
 
+            // Save Product Media
+            var media = new ProductMedia
+            {
+                ProductId = product.Id,
+                ImageUrl = dto.ImageUrl,
+                Thumbnail = dto.Thumbnail,
+                Barcode = dto.Barcode,
+                QrCode = dto.QrCode,
+                MinimumOrderQuantity = dto.MinimumOrderQuantity,
+                ReturnPolicy = dto.ReturnPolicy
+            };
+
+            _context.ProductMedias.Add(media);
             _context.SaveChanges();
 
             return Ok(new
@@ -79,16 +101,19 @@ namespace StoreApi.Controllers
         public IActionResult UpdateProduct(int id, ProductDto dto)
         {
             var product = _context.Products
-                .FirstOrDefault(x => x.Id == id);
+                .Include(p => p.Media)
+                .FirstOrDefault(p => p.Id == id);
 
             if (product == null)
             {
                 return NotFound();
             }
 
+            // Update Product
             product.Title = dto.Title;
             product.Description = dto.Description;
-            product.Category = dto.Category;
+            product.CategoryId = dto.CategoryId;
+            product.SubCategoryId = dto.SubCategoryId;
             product.Price = dto.Price;
             product.DiscountPercentage = dto.DiscountPercentage;
             product.Rating = dto.Rating;
@@ -99,6 +124,22 @@ namespace StoreApi.Controllers
             product.WarrantyInformation = dto.WarrantyInformation;
             product.ShippingInformation = dto.ShippingInformation;
             product.AvailabilityStatus = dto.AvailabilityStatus;
+
+            // Update Product Media
+            if (product.Media == null)
+            {
+                product.Media = new ProductMedia
+                {
+                    ProductId = product.Id
+                };
+            }
+
+            product.Media.ImageUrl = dto.ImageUrl;
+            product.Media.Thumbnail = dto.Thumbnail;
+            product.Media.ReturnPolicy = dto.ReturnPolicy;
+            product.Media.MinimumOrderQuantity = dto.MinimumOrderQuantity;
+            product.Media.Barcode = dto.Barcode;
+            product.Media.QrCode = dto.QrCode;
 
             _context.SaveChanges();
 

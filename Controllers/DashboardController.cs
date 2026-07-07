@@ -20,6 +20,7 @@ namespace StoreApi.Controllers
             var totalUsers = _context.Users.Count();
 
             var totalProducts = _context.Products.Count();
+       
 
             var totalOrders = _context.Orders.Count();
 

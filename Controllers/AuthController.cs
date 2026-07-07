@@ -122,6 +122,11 @@ namespace StoreApi.Controllers
                 role = user.Role
             });
         }
+        [HttpGet("generate-hash")]
+        public IActionResult GenerateHash()
+        {
+            return Ok(BCrypt.Net.BCrypt.HashPassword("Admin@123"));
+        }
 
 
 
@@ -164,6 +169,7 @@ namespace StoreApi.Controllers
             _context.Users.Remove(user);
 
             _context.SaveChanges();
+        
 
             return Ok(new
             {

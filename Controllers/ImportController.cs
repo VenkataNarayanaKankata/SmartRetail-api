@@ -26,11 +26,52 @@ namespace StoreApi.Controllers
 
             foreach (var item in data.Products)
             {
+                // Find or Create Category
+                var category = _context.Categories
+                    .FirstOrDefault(c => c.Name == item.Category);
+
+                if (category == null)
+                {
+                    category = new Category
+                    {
+                        Name = item.Category,
+                        DisplayOrder = 1,
+                        IsActive = true,
+                        CreatedAt = DateTime.Now
+                    };
+
+                    _context.Categories.Add(category);
+                    _context.SaveChanges();
+                }
+
+                // Find or Create Default SubCategory
+                var subCategory = _context.SubCategories
+                    .FirstOrDefault(s =>
+                        s.CategoryId == category.Id &&
+                        s.Name == "General");
+
+                if (subCategory == null)
+                {
+                    subCategory = new SubCategory
+                    {
+                        Name = "General",
+                        CategoryId = category.Id,
+                        DisplayOrder = 1,
+                        IsActive = true,
+                        CreatedAt = DateTime.Now
+                    };
+
+                    _context.SubCategories.Add(subCategory);
+                    _context.SaveChanges();
+                }
                 var product = new Product
                 {
                     Title = item.Title,
                     Description = item.Description,
-                    Category = item.Category,
+
+                    CategoryId = category.Id,
+                    SubCategoryId = subCategory.Id,
+
                     Price = item.Price,
                     DiscountPercentage = item.DiscountPercentage,
                     Rating = item.Rating,

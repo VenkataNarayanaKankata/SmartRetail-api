@@ -1,6 +1,4 @@
-﻿using StoreApi.Models;
-
-namespace StoreApi.Models
+﻿namespace StoreApi.Models
 {
     public class Product
     {
@@ -10,7 +8,15 @@ namespace StoreApi.Models
 
         public string? Description { get; set; }
 
-        public string? Category { get; set; }
+        // Category Relationship
+        public int CategoryId { get; set; }
+
+        public Category? Category { get; set; }
+
+        // SubCategory Relationship
+        public int SubCategoryId { get; set; }
+
+        public SubCategory? SubCategory { get; set; }
 
         public decimal? Price { get; set; }
 
